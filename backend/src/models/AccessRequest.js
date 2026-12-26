@@ -65,11 +65,25 @@ const accessRequestSchema = new mongoose.Schema(
     reviewComments: {
       type: String,
       default: ""
+    },
+    provisioningStatus: {
+      type: String,
+      enum: ["Not Started", "Success", "Failed"],
+      default: "Not Started"
+    },
+    provisioningMessage: {
+      type: String,
+      default: ""
+    },
+    provisionedAt: {
+      type: Date,
+      default: null
     }
   },
   {
     timestamps: true
-  }
+  }, 
+  
 );
 
 const AccessRequest = mongoose.model(

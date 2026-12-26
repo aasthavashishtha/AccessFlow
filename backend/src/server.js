@@ -9,6 +9,9 @@ const userRoutes = require("./routes/userRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const entitlementRoutes = require("./routes/entitlementRoutes");
 const accessRequestRoutes = require("./routes/accessRequestRoutes");
+const provisioningRoutes = require("./routes/provisioningRoutes");
+const auditRoutes = require("./routes/auditRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 
@@ -20,6 +23,9 @@ app.use("/api/users", userRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/entitlements", entitlementRoutes);
 app.use("/api/access-requests", accessRequestRoutes);
+app.use("/api/provisioning", provisioningRoutes);
+app.use("/api/audit-logs", auditRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/", (req, res) => {
   res.json({

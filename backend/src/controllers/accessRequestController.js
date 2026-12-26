@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const AccessRequest = require("../models/AccessRequest");
 const Application = require("../models/Application");
 const Entitlement = require("../models/Entitlement");
+const createAuditLog = require("../utils/auditLogger");
 
 // Submit an access request
 const createAccessRequest = async (req, res) => {
@@ -85,6 +86,20 @@ const createAccessRequest = async (req, res) => {
       entitlement: entitlementId,
       requestType,
       justification: justification.trim()
+    });
+
+    await createAuditLog({
+      actor: req.user._id,
+      action: "ACCESS_REQUEST_CREATED",
+      targetType: "AccessRequest",
+      targetId: accessRequest._id,
+      affectedUser: req.user._id,
+      details: `${requestType} access requested`,
+      metadata: {
+        applicationId,
+        entitlementId,
+        requestType
+      }
     });
 
     res.status(201).json({
@@ -220,6 +235,23 @@ const reviewAccessRequest = async (req, res) => {
     request.reviewComments = reviewComments.trim();
 
     await request.save();
+
+    await createAuditLog({
+      actor: req.user._id,
+      action:
+        decision === "Approved"
+          ? "ACCESS_REQUEST_APPROVED"
+          : "ACCESS_REQUEST_REJECTED",
+      targetType: "AccessRequest",
+      targetId: request._id,
+      affectedUser: request.requestedBy,
+      details: `Manager ${decision.toLowerCase()} the access request`,
+      metadata: {
+        decision,
+        reviewComments,
+        requestType: request.requestType
+      }
+    });
 
     res.status(200).json({
       success: true,
