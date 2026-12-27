@@ -68,8 +68,8 @@ AccessFlow follows a modular backend architecture that separates routes, control
                         |
           +-------------+-------------+
           |                           |
-       Frontend                    Backend
-     (Planned)                        |
+     Frontend                    Backend
+      React + Vite                    |
                               Node.js + Express
                                       |
                  +--------------------+--------------------+
@@ -273,6 +273,7 @@ Public registration creates an employee account by default.
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/api/users` | Retrieve all users | Admin |
+| PATCH | `/api/users/:id` | Update role, active status, or employee manager | Admin |
 
 ### Application APIs
 
@@ -280,6 +281,7 @@ Public registration creates an employee account by default.
 |---|---|---|---|
 | GET | `/api/applications` | Retrieve active applications | Authenticated |
 | POST | `/api/applications` | Create an application | Admin |
+| PATCH | `/api/applications/:id` | Update or activate/deactivate an application | Admin |
 
 **Example application request:**
 
@@ -297,6 +299,7 @@ Public registration creates an employee account by default.
 |---|---|---|---|
 | POST | `/api/entitlements` | Create an entitlement | Admin |
 | GET | `/api/entitlements/application/:applicationId` | Retrieve application entitlements | Authenticated |
+| PATCH | `/api/entitlements/:id` | Update or activate/deactivate an entitlement | Admin |
 
 **Example entitlement request:**
 
@@ -315,6 +318,9 @@ Public registration creates an employee account by default.
 |---|---|---|---|
 | POST | `/api/access-requests` | Submit an access request | Authenticated |
 | GET | `/api/access-requests/my` | Retrieve own request history | Authenticated |
+| GET | `/api/access-requests/manager` | Retrieve requests assigned to the manager | Manager |
+| PATCH | `/api/access-requests/:id/review` | Approve or reject an assigned request | Manager |
+| GET | `/api/access-requests/admin?status=Approved` | List requests for administration | Admin |
 
 **Example Add request:**
 
@@ -339,6 +345,19 @@ Public registration creates an employee account by default.
 ```
 
 New requests are created with `Pending` status.
+
+### Provisioning and dashboards
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/api/provisioning/my` | Retrieve own access assignments | Authenticated |
+| POST | `/api/provisioning/:id/provision` | Simulate provisioning for an approved request | Admin |
+| GET | `/api/dashboard/employee` | Employee access and request summary | Authenticated |
+| GET | `/api/dashboard/manager` | Manager review summary | Manager |
+| GET | `/api/dashboard/admin` | Organization governance summary | Admin |
+| GET | `/api/audit-logs` | Paginated audit events | Admin |
+
+Admin user management supports promoting an employee account to `manager`, then assigning that active manager to employees. New public registrations are employees and must be assigned a manager by an admin before their requests can enter a manager review queue.
 
 ## Security Implementation
 
@@ -372,7 +391,7 @@ Current security measures include:
 
 ## Getting Started
 
-Follow these steps to run the backend locally.
+Follow these steps to run AccessFlow locally.
 
 ### Prerequisites
 
@@ -437,6 +456,18 @@ http://localhost:5000/
 ```
 
 The backend should return its welcome response.
+
+### 7. Start the frontend
+
+Open a second terminal and run:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend uses `VITE_API_URL` as the API base URL. Set it in `frontend/.env` to `http://localhost:5000/api` when using the local backend. Register an employee account, then sign in as an admin account to create applications, entitlements, managers, and employee reporting assignments.
 
 ## Testing
 

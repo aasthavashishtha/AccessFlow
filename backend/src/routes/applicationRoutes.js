@@ -4,7 +4,8 @@ const router = express.Router();
 
 const {
   createApplication,
-  getApplications
+  getApplications,
+  updateApplication
 } = require("../controllers/applicationController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -18,5 +19,6 @@ router.get("/", getApplications);
 
 // Only admin can create applications
 router.post("/", authorize("admin"), createApplication);
+router.patch("/:id", authorize("admin"), updateApplication);
 
 module.exports = router;

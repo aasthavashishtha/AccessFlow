@@ -5,6 +5,7 @@ const router = express.Router();
 const {
   createAccessRequest,
   getMyRequests,
+  getAdminRequests,
   getManagerRequests,
   reviewAccessRequest
 } = require("../controllers/accessRequestController");
@@ -15,8 +16,9 @@ const { authorize } = require("../middleware/roleMiddleware");
 router.use(protect);
 
 // Employee routes
-router.post("/", createAccessRequest);
+router.post("/", authorize("employee"), createAccessRequest);
 router.get("/my", getMyRequests);
+router.get("/admin", authorize("admin"), getAdminRequests);
 
 // Manager routes
 router.get(

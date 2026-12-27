@@ -16,14 +16,19 @@ const auditLogSchema = new mongoose.Schema(
         "ACCESS_REQUEST_APPROVED",
         "ACCESS_REQUEST_REJECTED",
         "PROVISIONING_SUCCEEDED",
-        "PROVISIONING_FAILED"
+        "PROVISIONING_FAILED",
+        "USER_UPDATED",
+        "APPLICATION_UPDATED",
+        "ENTITLEMENT_UPDATED",
+        "APPLICATION_CREATED",
+        "ENTITLEMENT_CREATED"
       ],
       required: true
     },
 
     targetType: {
       type: String,
-      enum: ["AccessRequest", "AccessAssignment"],
+      enum: ["AccessRequest", "AccessAssignment", "User", "Application", "Entitlement"],
       required: true
     },
 

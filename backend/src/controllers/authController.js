@@ -123,7 +123,8 @@ const loginUser = async (req, res) => {
         fullName: user.fullName,
         email: user.email,
         department: user.department,
-        role: user.role
+        role: user.role,
+        manager: user.manager
       }
     });
 
@@ -145,6 +146,7 @@ const getMe = async (req, res) => {
       email: req.user.email,
       department: req.user.department,
       role: req.user.role,
+      manager: req.user.manager,
       status: req.user.status
     }
   });

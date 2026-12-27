@@ -78,6 +78,10 @@ const createAccessRequest = async (req, res) => {
       });
     }
 
+    if (req.user.role === "employee" && !req.user.manager) {
+      return res.status(400).json({ message: "Your account needs a manager assignment before you can submit access requests. Contact an AccessFlow administrator." });
+    }
+
     // Create request using authenticated employee identity
     const accessRequest = await AccessRequest.create({
       requestedBy: req.user._id,
@@ -136,6 +140,22 @@ const getMyRequests = async (req, res) => {
       message: "Unable to fetch access requests",
       error: error.message
     });
+  }
+};
+
+const getAdminRequests = async (req, res) => {
+  try {
+    const status = req.query.status;
+    const filter = status ? { status } : {};
+    const requests = await AccessRequest.find(filter)
+      .populate("requestedBy", "fullName email department")
+      .populate("application", "name category")
+      .populate("entitlement", "name riskLevel")
+      .populate("manager", "fullName")
+      .sort({ createdAt: -1 }).limit(100);
+    res.json({ count: requests.length, requests });
+  } catch (error) {
+    res.status(500).json({ message: "Unable to fetch access requests" });
   }
 };
 
@@ -272,6 +292,7 @@ const reviewAccessRequest = async (req, res) => {
 module.exports = {
   createAccessRequest,
   getMyRequests,
+  getAdminRequests,
   getManagerRequests,
   reviewAccessRequest
 };  
